@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saurav Pinsta Download</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --border: rgba(0, 0, 0, 0.07);
+      --divider: rgba(60, 60, 67, 0.1);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #007aff;
+      --blue-hover: #0066d6;
+      --green: #34c759;
+      --red: #ff3b30;
+      --seg-bg: #e5e5ea;
+      --input-bg: #f2f2f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      width: 380px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      padding: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      padding: 0 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .count-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Main 4-Tab Nav */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--seg-bg);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Queue Progress Banner */
+    .queue-card {
+      background: var(--card);
+      border: 1px solid rgba(0, 122, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 11px;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.08);
+      display: none;
+    }
+
+    .queue-card.show {
+      display: block;
+    }
+
+    .queue-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .queue-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 0.2s ease;
+    }
+
+    .queue-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.blue {
+      background: #e8f2ff;
+      color: var(--blue);
+    }
+
+    .mini-btn.red {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .mini-btn.gray {
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 11px 6px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      gap: 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .row-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .row-col:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sublabel {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      height: 35px;
+      border: none;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--blue-hover);
+    }
+
+    .primary-btn:disabled {
+      background: #d1d1d6;
+      color: #8e8e93;
+      cursor: not-allowed;
+    }
+
+    .soft-btn {
+      height: 35px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 10px;
+      background: #e8f2ff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .soft-btn:hover {
+      background: #d6e9ff;
+    }
+
+    .soft-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      height: 33px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      background: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .status-line {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 14px;
+    }
+
+    .status-line.ok {
+      color: #16a34a;
+      font-weight: 500;
+    }
+
+    .status-line.err {
+      color: #dc2626;
+      font-weight: 500;
+    }
+
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--seg-bg);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--seg-bg);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Live Preview */
+    .preview-stage {
+      position: relative;
+      height: 82px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .preview-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+    }
+
+    .preview-btn {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: all 0.15s ease;
+    }
+
+    .preview-btn svg {
+      flex-shrink: 0;
+    }
+
+    /* Theme Chips */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .theme-chip {
+      border: 2px solid transparent;
+      border-radius: 9px;
+      padding: 6px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-chip.active {
+      border-color: var(--blue);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--blue);
+    }
+
+    .slider-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .color-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 6px;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* iOS Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #e5e5ea;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--green);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    /* History List */
+    .history-scroll {
+      max-height: 225px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      gap: 8px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 12px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .type-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .type-badge.vid { background: #e8f2ff; color: var(--blue); }
+    .type-badge.img { background: #eafaf1; color: #16a34a; }
+    .type-badge.zip { background: #fef3c7; color: #b45309; }
+    .type-badge.aud { background: #f3e8ff; color: #7e22ce; }
+
+    .plat-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--input-bg);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .history-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    .show-btn {
+      border: none;
+      background: var(--input-bg);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .show-btn:hover {
+      background: #e5e5ea;
+    }
+
+    .empty-history {
+      padding: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .saved-toast {
+      font-size: 11px;
+      font-weight: 600;
+      color: #16a34a;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .saved-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="app-icon" style="overflow:hidden; background:none;">
+        <img src="icons/icon48.png" width="34" height="34" alt="Saurav Pinsta Download" style="display:block; border-radius:9px;" />
+      </div>
+      <div class="brand-text">
+        <h1>Saurav Pinsta Download</h1>
+        <p>Pinterest • Instagram • YouTube</p>
+      </div>
+    </div>
+    <div class="count-pill" id="downloadCountPill">0 saved</div>
+  </div>
+
+  <!-- Live Queue Card -->
+  <div class="queue-card" id="queueCard">
+    <div class="queue-top">
+      <span id="queueTitle">Downloading Queue...</span>
+      <span id="queueCounts">0 / 0</span>
+    </div>
+    <div class="queue-sub" id="queueCurrentLabel">Preparing...</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="queueProgressFill"></div>
+    </div>
+    <div class="queue-actions">
+      <button class="mini-btn blue" id="queuePauseBtn" type="button">Pause</button>
+      <button class="mini-btn red" id="queueCancelBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <div class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="quick" type="button">Quick</button>
+    <button class="tab-btn" data-tab="bulk" type="button">Bulk</button>
+    <button class="tab-btn" data-tab="style" type="button">Style</button>
+    <button class="tab-btn" data-tab="history" type="button">History</button>
+  </div>
+
+  <!-- TAB 1: QUICK -->
+  <div class="tab-pane active" id="tab-quick">
+    <div class="card card-pad">
+      <div class="btn-row">
+        <button class="primary-btn" id="batchDownloadBtn" type="button">
+          <span id="batchBtnLabel">Download All Visible</span>
+        </button>
+        <button class="soft-btn" id="batchZipBtn" type="button" title="Download visible items as ZIP">ZIP</button>
+      </div>
+
+      <div class="quick-row">
+        <input type="url" id="quickUrlInput" placeholder="Paste Pinterest, Instagram, or YouTube link..." />
+        <button class="soft-btn" id="quickDownloadBtn" type="button">Get</button>
+      </div>
+      <div class="status-line" id="actionStatus"></div>
+    </div>
+
+    <div class="section-title">
+      <span>Quick Controls</span>
+      <span class="saved-toast" id="savedBadge">Saved</span>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="label">Enable Buttons on Pages</div>
+          <div class="sublabel">Pinterest, Instagram &amp; YouTube</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enabledToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Button Visibility</div>
+        <div class="seg" id="visibilityControl">
+          <button class="seg-btn" data-val="always" type="button">Always Visible</button>
+          <button class="seg-btn" data-val="hover" type="button">Show on Hover</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Original HD Quality</div>
+          <div class="sublabel">Prefer /originals/ &amp; highest MP4</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="originalToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">View-as-Download</div>
+          <div class="sublabel">Auto-save everything you scroll past</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="viewDlToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">YouTube 4K/MP3 Mac Helper</div>
+          <div class="sublabel" id="ytHelperStatus">Checking local bridge...</div>
+        </div>
+        <button class="mini-btn gray" id="ytHelperRefreshBtn" type="button">Check</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BULK & TOOLS -->
+  <div class="tab-pane" id="tab-bulk">
+    <div class="card card-pad">
+      <div class="label">Full Board / Profile Auto-Scroll</div>
+      <div class="sublabel" style="margin-bottom:8px;">Automatically scrolls &amp; saves pins/posts</div>
+
+      <div class="seg" id="autoMaxControl" style="margin-bottom:8px;">
+        <button class="seg-btn" data-val="25" type="button">25 Max</button>
+        <button class="seg-btn active" data-val="50" type="button">50 Max</button>
+        <button class="seg-btn" data-val="100" type="button">100 Max</button>
+        <button class="seg-btn" data-val="200" type="button">200 Max</button>
+      </div>
+
+      <div class="row" style="padding:6px 0; border:none;">
+        <span class="label" style="font-size:12px;">Pack into Single ZIP Archive</span>
+        <label class="switch">
+          <input type="checkbox" id="autoZipToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="primary-btn" id="autoScrollStartBtn" type="button">Start Auto-Scroll Download</button>
+        <button class="soft-btn" id="selectModeBtn" type="button">Select Mode</button>
+      </div>
+      <div class="status-line" id="bulkStatus"></div>
+    </div>
+
+    <div class="section-title">Queue &amp; Smart Options</div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="label">Carousel / Idea Pin All-Slides</div>
+          <div class="sublabel">Save every slide in multi-page posts</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="carouselToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Skip Already Downloaded</div>
+          <div class="sublabel">Show ✓ badge &amp; skip duplicates in bulk</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="skipDupesToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Concurrent Download Speed</div>
+        <div class="seg" id="speedControl">
+          <button class="seg-btn" data-val="1" type="button">1x Safe</button>
+          <button class="seg-btn" data-val="2" type="button">2x Normal</button>
+          <button class="seg-btn" data-val="3" type="button">3x Fast</button>
+          <button class="seg-btn" data-val="4" type="button">4x Turbo</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Saved Pin Cache</div>
+          <div class="sublabel" id="cacheCountLabel">0 items remembered</div>
+        </div>
+        <button class="mini-btn gray" id="clearCacheBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Page Media List</span>
+      <button class="mini-btn blue" id="scanListBtn" type="button" style="padding:2px 8px; font-size:10px;">Scan Page</button>
+    </div>
+    <div class="card card-pad" id="mediaListCard">
+      <div class="seg" id="listFilterControl" style="margin-bottom:8px;">
+        <button class="seg-btn active" data-val="all" type="button">All</button>
+        <button class="seg-btn" data-val="video" type="button">Videos</button>
+        <button class="seg-btn" data-val="image" type="button">Images</button>
+      </div>
+      <div id="mediaListItems" style="max-height:150px; overflow-y:auto; margin-bottom:8px;">
+        <div class="empty-history">Tap "Scan Page" to list all videos &amp; images</div>
+      </div>
+      <div class="btn-row">
+        <button class="primary-btn" id="listDlBtn" type="button" disabled>Download Checked</button>
+        <button class="soft-btn" id="listZipBtn" type="button" disabled>ZIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: STYLE & COLORS -->
+  <div class="tab-pane" id="tab-style">
+    <div class="card">
+      <div class="row-col">
+        <div class="preview-stage">
+          <div class="preview-hint">Live Button Preview</div>
+          <div class="preview-btn" id="previewBtn"></div>
+        </div>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Theme Color Preset</div>
+        <div class="theme-grid" id="themeControl">
+          <button class="theme-chip" data-val="apple-white" style="background:#ffffff; color:#1d1d1f;" type="button">White</button>
+          <button class="theme-chip" data-val="frosted-dark" style="background:#0f172a; color:#ffffff;" type="button">Dark</button>
+          <button class="theme-chip" data-val="diamond-blue" style="background:#0284c7; color:#ffffff;" type="button">Blue</button>
+          <button class="theme-chip" data-val="glass-pink" style="background:#db2777; color:#ffffff;" type="button">Pink</button>
+          <button class="theme-chip" data-val="custom" style="background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;" type="button">Custom</button>
+        </div>
+      </div>
+
+      <div class="row-col" id="customColorRow" style="display:none;">
+        <div class="color-row">
+          <label class="color-box">Background <input type="color" id="customBgInput" /></label>
+          <label class="color-box">Text &amp; Icon <input type="color" id="customTextInput" /></label>
+        </div>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Opacity &amp; Glass Blur</div>
+        <div class="slider-row">
+          <span style="font-size:11px; color:var(--muted); width:46px;">Opacity</span>
+          <input type="range" id="opacitySlider" min="30" max="100" step="2" />
+          <span class="slider-val" id="opacityVal">88%</span>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:11px; color:var(--muted); width:46px;">Blur</span>
+          <input type="range" id="blurSlider" min="0" max="20" step="1" />
+          <span class="slider-val" id="blurVal">12px</span>
+        </div>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Position</div>
+        <div class="seg-grid-3" id="posControl">
+          <button class="seg-btn" data-val="middle-left" type="button">Mid Left</button>
+          <button class="seg-btn" data-val="top-left" type="button">Top Left</button>
+          <button class="seg-btn" data-val="top-right" type="button">Top Right</button>
+          <button class="seg-btn" data-val="bottom-left" type="button">Bot Left</button>
+          <button class="seg-btn" data-val="bottom-right" type="button">Bot Right</button>
+          <button class="seg-btn" data-val="center" type="button">Center</button>
+        </div>
+      </div>
+
+      <div class="row-col">
+        <div class="label">Size &amp; Display</div>
+        <div class="seg" id="sizeControl" style="margin-bottom:4px;">
+          <button class="seg-btn" data-val="small" type="button">Small</button>
+          <button class="seg-btn" data-val="medium" type="button">Medium</button>
+          <button class="seg-btn" data-val="large" type="button">Large</button>
+        </div>
+        <div class="seg" id="styleControl" style="margin-bottom:4px;">
+          <button class="seg-btn" data-val="icon-text" type="button">Icon + Text</button>
+          <button class="seg-btn" data-val="icon-only" type="button">Icon Only</button>
+          <button class="seg-btn" data-val="text-only" type="button">Text Only</button>
+        </div>
+        <div class="seg" id="iconControl">
+          <button class="seg-btn" data-val="download" type="button">Download</button>
+          <button class="seg-btn" data-val="diamond" type="button">Diamond</button>
+          <button class="seg-btn" data-val="both" type="button">Both</button>
+        </div>
+      </div>
+
+      <div class="row-col">
+        <label class="label" for="buttonTextInput">Custom Button Text</label>
+        <input type="text" id="buttonTextInput" placeholder="Download" maxlength="20" />
+      </div>
+
+      <div class="row-col">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="label">Style Profiles</span>
+          <button class="mini-btn red" id="resetStyleBtn" type="button" style="padding:3px 8px; font-size:10.5px;">Reset Defaults</button>
+        </div>
+        <div class="quick-row" style="margin-top:2px;">
+          <input type="text" id="profileNameInput" placeholder="Profile name (e.g. Pink Glass)" maxlength="24" />
+          <button class="soft-btn" id="saveProfileBtn" type="button">Save</button>
+        </div>
+        <div id="profilesList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: HISTORY & SAVE LOCATION -->
+  <div class="tab-pane" id="tab-history">
+    <div class="section-title" style="margin-top:2px;">Where Files Save</div>
+    <div class="card">
+      <div class="row-col">
+        <label class="label" for="folderInput">Subfolder inside Chrome Downloads</label>
+        <input type="text" id="folderInput" placeholder="Saurav-Pinsta" maxlength="60" />
+        <div class="btn-row">
+          <button class="soft-btn" id="openFinderFolderBtn" type="button" style="flex:1;">Open Folder in Finder</button>
+          <button class="mini-btn gray" id="changeBrowserDirBtn" type="button">Change Save Dir</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Auto-Folder by Board / Search</div>
+          <div class="sublabel">Create folder matching board or user</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="smartBoardToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Separate Images &amp; Videos</div>
+          <div class="sublabel">Sort into Images/ &amp; Videos/</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="organizeToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="label">Ask Save Location Each Time</div>
+          <div class="sublabel">Choose folder manually per file</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="askSaveAsToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Downloaded Files</span>
+      <button class="mini-btn gray" id="clearHistoryBtn" type="button" style="padding:2px 8px; font-size:10px;">Clear List</button>
+    </div>
+    <div class="card history-scroll" id="historyCard">
+      <div class="empty-history">No downloads yet</div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

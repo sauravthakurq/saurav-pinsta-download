@@ -1,0 +1,126 @@
+{
+  "manifest_version": 3,
+  "name": "Saurav Pinsta Download",
+  "version": "2.0.0",
+  "description": "One-tap HD downloader for Pinterest (boards, carousels, ZIP), Instagram posts/reels, and YouTube with Apple-style controls.",
+  "permissions": [
+    "downloads",
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "*://*.pinterest.com/*",
+    "*://*.pinterest.co.uk/*",
+    "*://*.pinterest.ca/*",
+    "*://*.pinterest.de/*",
+    "*://*.pinterest.fr/*",
+    "*://*.pinterest.es/*",
+    "*://*.pinterest.it/*",
+    "*://*.pinterest.jp/*",
+    "*://*.pinterest.com.au/*",
+    "*://*.pinterest.in/*",
+    "*://*.pinterest.ch/*",
+    "*://*.pinterest.at/*",
+    "*://*.pinterest.se/*",
+    "*://*.pinterest.pt/*",
+    "*://*.pinterest.ph/*",
+    "*://*.pinterest.nz/*",
+    "*://*.pinterest.ie/*",
+    "*://*.pinterest.cl/*",
+    "*://*.pinterest.co.kr/*",
+    "*://*.pinterest.com.mx/*",
+    "*://*.pinterest.dk/*",
+    "*://*.pinterest.ru/*",
+    "*://*.pinimg.com/*",
+    "*://pin.it/*",
+    "*://*.instagram.com/*",
+    "*://*.cdninstagram.com/*",
+    "*://*.fbcdn.net/*",
+    "*://*.youtube.com/*",
+    "*://youtu.be/*",
+    "*://*.googlevideo.com/*",
+    "*://*.ytimg.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Saurav Pinsta Download",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.pinterest.com/*",
+        "*://*.pinterest.co.uk/*",
+        "*://*.pinterest.ca/*",
+        "*://*.pinterest.de/*",
+        "*://*.pinterest.fr/*",
+        "*://*.pinterest.es/*",
+        "*://*.pinterest.it/*",
+        "*://*.pinterest.jp/*",
+        "*://*.pinterest.com.au/*",
+        "*://*.pinterest.in/*",
+        "*://*.pinterest.ch/*",
+        "*://*.pinterest.at/*",
+        "*://*.pinterest.se/*",
+        "*://*.pinterest.pt/*",
+        "*://*.pinterest.ph/*",
+        "*://*.pinterest.nz/*",
+        "*://*.pinterest.ie/*",
+        "*://*.pinterest.cl/*",
+        "*://*.pinterest.co.kr/*",
+        "*://*.pinterest.com.mx/*",
+        "*://*.pinterest.dk/*",
+        "*://*.pinterest.ru/*",
+        "*://*.instagram.com/*",
+        "*://*.youtube.com/*"
+      ],
+      "js": ["page_bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://*.pinterest.com/*",
+        "*://*.pinterest.co.uk/*",
+        "*://*.pinterest.ca/*",
+        "*://*.pinterest.de/*",
+        "*://*.pinterest.fr/*",
+        "*://*.pinterest.es/*",
+        "*://*.pinterest.it/*",
+        "*://*.pinterest.jp/*",
+        "*://*.pinterest.com.au/*",
+        "*://*.pinterest.in/*",
+        "*://*.pinterest.ch/*",
+        "*://*.pinterest.at/*",
+        "*://*.pinterest.se/*",
+        "*://*.pinterest.pt/*",
+        "*://*.pinterest.ph/*",
+        "*://*.pinterest.nz/*",
+        "*://*.pinterest.ie/*",
+        "*://*.pinterest.cl/*",
+        "*://*.pinterest.co.kr/*",
+        "*://*.pinterest.com.mx/*",
+        "*://*.pinterest.dk/*",
+        "*://*.pinterest.ru/*",
+        "*://*.instagram.com/*",
+        "*://*.youtube.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
