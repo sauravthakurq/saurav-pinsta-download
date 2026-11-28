@@ -2,6 +2,14 @@ importScripts("zip_builder.js");
 
 const DEFAULT_SETTINGS = {
   enabled: true,
+  masterPaused: false,
+  sitesEnabled: {
+    pinterest: true,
+    instagram: true,
+    youtube: true,
+    chatgpt: true,
+    google: true,
+  },
   visibilityMode: "always", // "always" | "hover"
   buttonPosition: "middle-left",
   buttonSize: "large",
@@ -13,6 +21,9 @@ const DEFAULT_SETTINGS = {
   customTextColor: "#ffffff",
   buttonOpacity: 88,
   buttonBlur: 12,
+  savedBadgeMode: "green", // "green" | "tick-only" | "custom"
+  savedCustomColor: "#10b981",
+  autoSendQueue: [],
   preferOriginal: true,
   organizeByType: false,
   smartBoardFolder: true,
@@ -20,7 +31,10 @@ const DEFAULT_SETTINGS = {
   carouselAllSlides: true,
   askSaveAs: false,
   maxConcurrent: 2,
-  folderName: "Saurav-Pinsta",
+  folderName: "KERN",
+  convertWebpToFormat: "off", // "off" | "png" | "jpg"
+  chatgptCursorDownload: false,
+  chatgptAutoSaveLive: false,
   downloadCount: 0,
   recentDownloads: [],
   downloadedIds: [],
@@ -92,7 +106,7 @@ function setupContextMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "spd-download-hd",
-      title: "Download HD with Saurav Pinsta Download",
+      title: "Download HD with KERN",
       contexts: ["image", "video", "link", "page"],
       documentUrlPatterns: [
         "*://*.pinterest.com/*",
@@ -107,6 +121,13 @@ function setupContextMenus() {
         "*://*.pinterest.com.au/*",
         "*://*.instagram.com/*",
         "*://*.youtube.com/*",
+        "*://chatgpt.com/*",
+        "*://*.chatgpt.com/*",
+        "*://chat.openai.com/*",
+        "*://www.google.com/*",
+        "*://www.google.co.in/*",
+        "*://www.google.co.uk/*",
+        "*://images.google.com/*",
       ],
     });
   });
@@ -332,6 +353,10 @@ async function resolveBestCandidate(candidates, platform = "pinterest") {
 
   for (const raw of candidates) {
     if (typeof raw !== "string" || !raw) continue;
+    if (raw.startsWith("data:image/")) {
+      const mime = raw.slice(5, raw.indexOf(";")) || "image/jpeg";
+      return { url: raw, contentType: mime, isHls: false, isDataUrl: true };
+    }
     if (!/^https?:\/\//i.test(raw)) continue;
     if (seen.has(raw)) continue;
     seen.add(raw);
@@ -463,6 +488,40 @@ async function recordSuccessfulDownload({ downloadId, filename, mediaType, pinId
   return nextCount;
 }
 
+async function maybeConvertWebp(url, contentType, targetFormat) {
+  if (!targetFormat || targetFormat === "off") return null;
+  const isWebp =
+    (contentType && contentType.toLowerCase().includes("webp")) ||
+    /\.webp(\?|$)/i.test(url) ||
+    url.startsWith("data:image/webp");
+  if (!isWebp) return null;
+  if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas === "undefined") return null;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const bmp = await createImageBitmap(blob);
+    const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+    const ctx = canvas.getContext("2d");
+    if (targetFormat === "jpg") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, bmp.width, bmp.height);
+    }
+    ctx.drawImage(bmp, 0, 0);
+    bmp.close?.();
+    const outMime = targetFormat === "jpg" ? "image/jpeg" : "image/png";
+    const outBlob = await canvas.convertToBlob({ type: outMime, quality: 0.94 });
+    const bytes = new Uint8Array(await outBlob.arrayBuffer());
+    return {
+      dataUrl: `data:${outMime};base64,${uint8ArrayToBase64(bytes)}`,
+      contentType: outMime,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 async function handleSingleDownload(payload, overrideSaveAs = null) {
   const settings = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
   const merged = { ...DEFAULT_SETTINGS, ...settings };
@@ -494,6 +553,12 @@ async function handleSingleDownload(payload, overrideSaveAs = null) {
     const hlsData = await fetchHlsBytes(resolved.url);
     downloadUrl = `data:${hlsData.contentType};base64,${uint8ArrayToBase64(hlsData.bytes)}`;
     contentType = hlsData.contentType;
+  } else if (mediaType === "image" && merged.convertWebpToFormat && merged.convertWebpToFormat !== "off") {
+    const converted = await maybeConvertWebp(downloadUrl, contentType, merged.convertWebpToFormat);
+    if (converted) {
+      downloadUrl = converted.dataUrl;
+      contentType = converted.contentType;
+    }
   }
 
   const filename = buildFilename({
@@ -1044,6 +1109,69 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     } else {
       sendResponse({ ok: false });
     }
+    return false;
+  }
+
+  if (message.type === "PDD_EXPORT_TEXT_FILE") {
+    (async () => {
+      const settings = await chrome.storage.local.get(["folderName", "askSaveAs"]);
+      const cleanFolder = sanitizeFolderName(settings.folderName || "KERN");
+      const sub = sanitizeFolderName(message.subfolder || "ChatGPT");
+      const baseName = String(message.filename || `kern_export_${Date.now()}.txt`).replace(/[<>:"\\|?*\x00-\x1f]/g, "_");
+      const fullPath = [cleanFolder, sub, baseName].filter(Boolean).join("/");
+      const bytes = new TextEncoder().encode(String(message.content || ""));
+      const mime = message.mimeType || "text/plain";
+      const dataUrl = `data:${mime};charset=utf-8;base64,${uint8ArrayToBase64(bytes)}`;
+      const downloadId = await triggerChromeDownload(dataUrl, fullPath, Boolean(settings.askSaveAs));
+      await recordSuccessfulDownload({
+        downloadId,
+        filename: fullPath,
+        mediaType: baseName.endsWith(".md") ? "md" : "txt",
+        pinId: "",
+        platform: "chatgpt",
+      });
+      return { ok: true, downloadId, filename: fullPath };
+    })()
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
+    return true;
+  }
+
+  if (message.type === "PDD_EXPORT_ZIP_TEXTS") {
+    (async () => {
+      const files = Array.isArray(message.files) ? message.files : [];
+      if (files.length === 0) throw new Error("No code blocks found to export.");
+      const settings = await chrome.storage.local.get(["folderName", "askSaveAs"]);
+      const cleanFolder = sanitizeFolderName(settings.folderName || "KERN");
+      const sub = sanitizeFolderName(message.subfolder || "ChatGPT");
+      const enc = new TextEncoder();
+      const zipBytes = self.SauravZipBuilder.buildZipArchive(
+        files.map((f) => ({ name: f.name, data: enc.encode(f.content || "") }))
+      );
+      const dataUrl = `data:application/zip;base64,${uint8ArrayToBase64(zipBytes)}`;
+      const baseName = `${sanitizeFilenamePart(message.zipName || "chatgpt_code", 40) || "chatgpt_code"}_${Date.now()}.zip`;
+      const fullPath = [cleanFolder, sub, baseName].filter(Boolean).join("/");
+      const downloadId = await triggerChromeDownload(dataUrl, fullPath, Boolean(settings.askSaveAs));
+      await recordSuccessfulDownload({
+        downloadId,
+        filename: fullPath,
+        mediaType: "zip",
+        pinId: "",
+        platform: "chatgpt",
+      });
+      return { ok: true, downloadId, filename: fullPath };
+    })()
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
+    return true;
+  }
+
+  if (message.type === "PDD_OPEN_PRINT_HTML") {
+    const html = String(message.html || "");
+    const bytes = new TextEncoder().encode(html);
+    const dataUrl = `data:text/html;charset=utf-8;base64,${uint8ArrayToBase64(bytes)}`;
+    chrome.tabs?.create({ url: dataUrl });
+    sendResponse({ ok: true });
     return false;
   }
 

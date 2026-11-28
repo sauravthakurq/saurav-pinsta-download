@@ -1,5 +1,13 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
+  masterPaused: false,
+  sitesEnabled: {
+    pinterest: true,
+    instagram: true,
+    youtube: true,
+    chatgpt: true,
+    google: true,
+  },
   visibilityMode: "always",
   buttonPosition: "middle-left",
   buttonSize: "large",
@@ -11,6 +19,9 @@ const DEFAULT_SETTINGS = {
   customTextColor: "#ffffff",
   buttonOpacity: 88,
   buttonBlur: 12,
+  savedBadgeMode: "green",
+  savedCustomColor: "#10b981",
+  autoSendQueue: [],
   preferOriginal: true,
   organizeByType: false,
   smartBoardFolder: true,
@@ -18,7 +29,11 @@ const DEFAULT_SETTINGS = {
   carouselAllSlides: true,
   askSaveAs: false,
   maxConcurrent: 2,
-  folderName: "Saurav-Pinsta",
+  folderName: "KERN",
+  convertWebpToFormat: "off",
+  chatgptCursorDownload: false,
+  chatgptAutoSaveLive: false,
+  chatgptSceneFolder: "",
   downloadCount: 0,
   recentDownloads: [],
   downloadedIds: [],
@@ -92,8 +107,44 @@ const els = {
   iconControl: document.getElementById("iconControl"),
   buttonTextInput: document.getElementById("buttonTextInput"),
   viewDlToggle: document.getElementById("viewDlToggle"),
+  masterPowerBtn: document.getElementById("masterPowerBtn"),
+  tickAllSitesBtn: document.getElementById("tickAllSitesBtn"),
+  uncheckAllSitesBtn: document.getElementById("uncheckAllSitesBtn"),
+  siteGrid: document.getElementById("siteGrid"),
+  styleAccordionBtn: document.getElementById("styleAccordionBtn"),
+  styleAccordionBody: document.getElementById("styleAccordionBody"),
+  styleAccordionArrow: document.getElementById("styleAccordionArrow"),
+  gptSiteToggle: document.getElementById("gptSiteToggle"),
+  googleSiteToggle: document.getElementById("googleSiteToggle"),
+  webpControl: document.getElementById("webpControl"),
   ytHelperStatus: document.getElementById("ytHelperStatus"),
   ytHelperRefreshBtn: document.getElementById("ytHelperRefreshBtn"),
+  gptSelectImagesBtn: document.getElementById("gptSelectImagesBtn"),
+  gptDownloadAllBtn: document.getElementById("gptDownloadAllBtn"),
+  gptAutoScrollBtn: document.getElementById("gptAutoScrollBtn"),
+  gptZipAllBtn: document.getElementById("gptZipAllBtn"),
+  gptSceneInput: document.getElementById("gptSceneInput"),
+  gptStatus: document.getElementById("gptStatus"),
+  gptCursorDlToggle: document.getElementById("gptCursorDlToggle"),
+  gptAutoSaveLiveToggle: document.getElementById("gptAutoSaveLiveToggle"),
+  exportMdBtn: document.getElementById("exportMdBtn"),
+  exportTxtBtn: document.getElementById("exportTxtBtn"),
+  exportPdfBtn: document.getElementById("exportPdfBtn"),
+  exportUserPromptsBtn: document.getElementById("exportUserPromptsBtn"),
+  exportCodeZipBtn: document.getElementById("exportCodeZipBtn"),
+  autoSendModeControl: document.getElementById("autoSendModeControl"),
+  autoSendSingleBox: document.getElementById("autoSendSingleBox"),
+  autoSendMultiBox: document.getElementById("autoSendMultiBox"),
+  multiPromptTextarea: document.getElementById("multiPromptTextarea"),
+  parsePromptsBtn: document.getElementById("parsePromptsBtn"),
+  toggleTodoBtn: document.getElementById("toggleTodoBtn"),
+  todoListContainer: document.getElementById("todoListContainer"),
+  autoSendPromptInput: document.getElementById("autoSendPromptInput"),
+  autoSendMaxSelect: document.getElementById("autoSendMaxSelect"),
+  autoSendStartBtn: document.getElementById("autoSendStartBtn"),
+  savedModeControl: document.getElementById("savedModeControl"),
+  savedCustomColorRow: document.getElementById("savedCustomColorRow"),
+  savedCustomColorInput: document.getElementById("savedCustomColorInput"),
   scanListBtn: document.getElementById("scanListBtn"),
   listFilterControl: document.getElementById("listFilterControl"),
   mediaListItems: document.getElementById("mediaListItems"),
@@ -186,8 +237,8 @@ function renderPreview() {
   const blurPx = Math.max(0, Math.min(20, Number(state.buttonBlur) ?? 12));
 
   const PRESETS = {
-    "apple-white": { rgb: { r: 255, g: 255, b: 255 }, text: "#1d1d1f", icon: "#007aff", border: "rgba(0,0,0,0.12)" },
-    "frosted-dark": { rgb: { r: 15, g: 23, b: 42 }, text: "#ffffff", icon: "#7dd3fc", border: "rgba(255,255,255,0.28)" },
+    "apple-white": { rgb: { r: 255, g: 255, b: 255 }, text: "#000000", icon: "#000000", border: "rgba(0,0,0,0.16)" },
+    "frosted-dark": { rgb: { r: 0, g: 0, b: 0 }, text: "#ffffff", icon: "#ffffff", border: "rgba(255,255,255,0.25)" },
     "diamond-blue": { rgb: { r: 2, g: 132, b: 199 }, text: "#ffffff", icon: "#e0f7ff", border: "rgba(186,230,253,0.55)" },
     "glass-pink": { rgb: { r: 219, g: 39, b: 119 }, text: "#ffffff", icon: "#fbcfe8", border: "rgba(251,207,232,0.55)" },
     custom: {
@@ -305,16 +356,35 @@ function renderHistory(items) {
         ? "zip"
         : item.mediaType === "audio"
         ? "aud"
+        : item.mediaType === "md" || item.mediaType === "txt"
+        ? "doc"
         : item.mediaType === "video"
         ? "vid"
         : "img";
     typeBadge.className = `type-badge ${mType}`;
-    typeBadge.textContent = mType === "aud" ? "MP3" : mType.toUpperCase();
+    typeBadge.textContent =
+      mType === "aud"
+        ? "MP3"
+        : item.mediaType === "md"
+        ? "MD"
+        : item.mediaType === "txt"
+        ? "TXT"
+        : mType.toUpperCase();
 
     const platBadge = document.createElement("span");
     platBadge.className = "plat-badge";
     platBadge.textContent =
-      item.platform === "instagram" ? "IG" : item.platform === "youtube" ? "YT" : item.platform === "bundle" ? "ZIP" : "PIN";
+      item.platform === "instagram"
+        ? "IG"
+        : item.platform === "youtube"
+        ? "YT"
+        : item.platform === "chatgpt"
+        ? "GPT"
+        : item.platform === "google"
+        ? "GGL"
+        : item.platform === "bundle"
+        ? "ZIP"
+        : "PIN";
 
     const name = document.createElement("span");
     name.className = "history-name";
@@ -359,15 +429,17 @@ async function refreshTabState() {
       els.selectModeBtn.disabled = false;
       els.selectModeBtn.textContent = res.selectMode ? "Exit Select" : "Select Mode";
       els.autoScrollStartBtn.disabled = false;
-      els.autoScrollStartBtn.textContent = res.autoScrolling ? "Stop Auto-Scroll" : "Start Auto-Scroll Download";
+      els.autoScrollStartBtn.textContent = res.autoScrolling ? "Stop Auto-Scroll" : "Start Auto-Scroll";
       els.autoScrollStartBtn.dataset.scrolling = res.autoScrolling ? "1" : "0";
+      els.autoSendStartBtn.textContent = res.autoSending ? "Stop Auto-Send" : "Start Auto-Send";
+      els.autoSendStartBtn.dataset.sending = res.autoSending ? "1" : "0";
       return;
     }
   } catch (_) {}
 
   els.batchDownloadBtn.disabled = true;
   els.batchZipBtn.disabled = true;
-  els.batchBtnLabel.textContent = "Open Pinterest / IG / YT Tab";
+  els.batchBtnLabel.textContent = "Open Supported Site";
   els.selectModeBtn.disabled = true;
   els.autoScrollStartBtn.disabled = true;
 }
@@ -430,6 +502,9 @@ async function initPopup() {
   els.enabledToggle.checked = Boolean(state.enabled);
   els.originalToggle.checked = Boolean(state.preferOriginal);
   els.viewDlToggle.checked = Boolean(state.viewAsDownload);
+  els.gptCursorDlToggle.checked = Boolean(state.chatgptCursorDownload);
+  els.gptAutoSaveLiveToggle.checked = Boolean(state.chatgptAutoSaveLive);
+  els.gptSceneInput.value = state.chatgptSceneFolder || "";
   els.carouselToggle.checked = Boolean(state.carouselAllSlides);
   els.skipDupesToggle.checked = Boolean(state.skipDuplicates);
   els.smartBoardToggle.checked = Boolean(state.smartBoardFolder);
@@ -440,6 +515,10 @@ async function initPopup() {
   els.folderInput.value = state.folderName ?? "Saurav-Pinsta";
   els.customBgInput.value = state.customBgColor || "#0f172a";
   els.customTextInput.value = state.customTextColor || "#ffffff";
+  els.savedCustomColorInput.value = state.savedCustomColor || "#10b981";
+  els.savedCustomColorRow.style.display = state.savedBadgeMode === "custom" ? "block" : "none";
+  setSegmentedActive(els.savedModeControl, state.savedBadgeMode || "green");
+  renderTodoQueue(state.autoSendQueue);
   els.opacitySlider.value = state.buttonOpacity ?? 88;
   els.opacityVal.textContent = `${els.opacitySlider.value}%`;
   els.blurSlider.value = state.buttonBlur ?? 12;
@@ -450,6 +529,7 @@ async function initPopup() {
   els.cacheCountLabel.textContent = `${idCount} items remembered`;
 
   setSegmentedActive(els.visibilityControl, state.visibilityMode);
+  setSegmentedActive(els.webpControl, state.convertWebpToFormat);
   setSegmentedActive(els.speedControl, state.maxConcurrent);
   setSegmentedActive(els.themeControl, state.buttonTheme);
   setSegmentedActive(els.posControl, state.buttonPosition);
@@ -458,6 +538,7 @@ async function initPopup() {
   setSegmentedActive(els.iconControl, state.buttonIcon);
 
   renderPreview();
+  renderMasterAndSites();
   renderProfiles();
   renderQueueStatus(state.queueStatus);
   renderHistory(state.recentDownloads);
@@ -465,10 +546,106 @@ async function initPopup() {
   checkYtHelper();
 }
 
+function renderMasterAndSites() {
+  const paused = Boolean(state.masterPaused);
+  els.masterPowerBtn.className = `master-btn ${paused ? "paused" : "running"}`;
+  els.masterPowerBtn.textContent = paused ? "Start Checked Sites" : "Pause All Sites";
+
+  const sites = { ...DEFAULT_SETTINGS.sitesEnabled, ...(state.sitesEnabled || {}) };
+  for (const tile of els.siteGrid.querySelectorAll(".site-tile")) {
+    const key = tile.dataset.site;
+    const isOn = sites[key] !== false;
+    tile.classList.toggle("on", isOn);
+    const cb = tile.querySelector('input[type="checkbox"]');
+    if (cb) cb.checked = isOn;
+  }
+  els.gptSiteToggle.checked = sites.chatgpt !== false;
+  els.googleSiteToggle.checked = sites.google !== false;
+}
+
+els.styleAccordionBtn?.addEventListener("click", () => {
+  const isOpen = els.styleAccordionBody.style.display === "block";
+  els.styleAccordionBody.style.display = isOpen ? "none" : "block";
+  els.styleAccordionArrow.textContent = isOpen ? "Open ▾" : "Close ▴";
+});
+
+els.masterPowerBtn.addEventListener("click", async () => {
+  state.masterPaused = !state.masterPaused;
+  renderMasterAndSites();
+  await chrome.storage.local.set({ masterPaused: state.masterPaused });
+  if (state.masterPaused) {
+    chrome.runtime.sendMessage({ type: "PDD_QUEUE_CONTROL", action: "pause" });
+  } else {
+    chrome.runtime.sendMessage({ type: "PDD_QUEUE_CONTROL", action: "resume" });
+  }
+  setTimeout(refreshTabState, 180);
+  flashSaved();
+});
+
+els.siteGrid.addEventListener("change", async (e) => {
+  const cb = e.target.closest('input[type="checkbox"]');
+  if (!cb) return;
+  const site = cb.dataset.site;
+  state.sitesEnabled = { ...DEFAULT_SETTINGS.sitesEnabled, ...(state.sitesEnabled || {}), [site]: cb.checked };
+  renderMasterAndSites();
+  await chrome.storage.local.set({ sitesEnabled: state.sitesEnabled });
+  setTimeout(refreshTabState, 180);
+  flashSaved();
+});
+
+els.tickAllSitesBtn.addEventListener("click", async () => {
+  state.sitesEnabled = { pinterest: true, instagram: true, youtube: true, chatgpt: true, google: true };
+  state.masterPaused = false;
+  renderMasterAndSites();
+  await chrome.storage.local.set({ sitesEnabled: state.sitesEnabled, masterPaused: false });
+  setTimeout(refreshTabState, 180);
+  flashSaved();
+});
+
+els.uncheckAllSitesBtn.addEventListener("click", async () => {
+  state.sitesEnabled = { pinterest: false, instagram: false, youtube: false, chatgpt: false, google: false };
+  renderMasterAndSites();
+  await chrome.storage.local.set({ sitesEnabled: state.sitesEnabled });
+  flashSaved();
+});
+
+els.gptSiteToggle.addEventListener("change", async () => {
+  state.sitesEnabled = {
+    ...DEFAULT_SETTINGS.sitesEnabled,
+    ...(state.sitesEnabled || {}),
+    chatgpt: els.gptSiteToggle.checked,
+  };
+  renderMasterAndSites();
+  await chrome.storage.local.set({ sitesEnabled: state.sitesEnabled });
+  flashSaved();
+});
+
+els.googleSiteToggle.addEventListener("change", async () => {
+  state.sitesEnabled = {
+    ...DEFAULT_SETTINGS.sitesEnabled,
+    ...(state.sitesEnabled || {}),
+    google: els.googleSiteToggle.checked,
+  };
+  renderMasterAndSites();
+  await chrome.storage.local.set({ sitesEnabled: state.sitesEnabled });
+  flashSaved();
+});
+
 // Bindings
 bindSegmented(els.visibilityControl, "visibilityMode");
+bindSegmented(els.webpControl, "convertWebpToFormat");
 bindSegmented(els.speedControl, "maxConcurrent", Number);
 bindSegmented(els.themeControl, "buttonTheme");
+bindSegmented(els.savedModeControl, "savedBadgeMode");
+els.savedModeControl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".seg-btn");
+  if (!btn) return;
+  els.savedCustomColorRow.style.display = btn.dataset.val === "custom" ? "block" : "none";
+});
+els.savedCustomColorInput.addEventListener("input", () => {
+  state.savedCustomColor = els.savedCustomColorInput.value;
+  scheduleSaveStyle("savedCustomColor", state.savedCustomColor);
+});
 bindSegmented(els.posControl, "buttonPosition");
 bindSegmented(els.sizeControl, "buttonSize");
 bindSegmented(els.styleControl, "buttonStyle");
@@ -549,12 +726,234 @@ els.autoScrollStartBtn.addEventListener("click", async () => {
 const toggleBindings = [
   ["enabledToggle", "enabled"],
   ["originalToggle", "preferOriginal"],
+  ["gptCursorDlToggle", "chatgptCursorDownload"],
+  ["gptAutoSaveLiveToggle", "chatgptAutoSaveLive"],
   ["carouselToggle", "carouselAllSlides"],
   ["skipDupesToggle", "skipDuplicates"],
   ["smartBoardToggle", "smartBoardFolder"],
   ["organizeToggle", "organizeByType"],
   ["askSaveAsToggle", "askSaveAs"],
 ];
+
+// ChatGPT Tab Handlers
+async function sendChatGptTabMessage(msg) {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) throw new Error("No active tab");
+  return chrome.tabs.sendMessage(tab.id, msg);
+}
+
+els.gptSelectImagesBtn.addEventListener("click", async () => {
+  try {
+    const res = await sendChatGptTabMessage({ type: "PDD_TOGGLE_SELECT_MODE" });
+    if (res?.ok) {
+      els.gptStatus.textContent = res.selectMode
+        ? "Select Mode ON — check images in ChatGPT!"
+        : "Select Mode OFF";
+      els.gptStatus.className = "status-line ok";
+    }
+  } catch (_) {
+    els.gptStatus.textContent = "Open a ChatGPT tab first.";
+    els.gptStatus.className = "status-line err";
+  }
+});
+
+els.gptDownloadAllBtn.addEventListener("click", async () => {
+  try {
+    const res = await sendChatGptTabMessage({ type: "PDD_BATCH_DOWNLOAD", asZip: false });
+    if (!res?.ok) throw new Error(res?.error || "No images found");
+    els.gptStatus.textContent = res.skippedAll ? "All images already saved!" : `Queued ${res.queued} images!`;
+    els.gptStatus.className = "status-line ok";
+  } catch (err) {
+    els.gptStatus.textContent = err?.message || "Open a ChatGPT tab first.";
+    els.gptStatus.className = "status-line err";
+  }
+});
+
+els.gptZipAllBtn.addEventListener("click", async () => {
+  try {
+    const res = await sendChatGptTabMessage({ type: "PDD_BATCH_DOWNLOAD", asZip: true });
+    if (!res?.ok) throw new Error(res?.error || "No images found");
+    els.gptStatus.textContent = res.skippedAll ? "All images already saved!" : `Packing ${res.queued} images into ZIP...`;
+    els.gptStatus.className = "status-line ok";
+  } catch (err) {
+    els.gptStatus.textContent = err?.message || "Open a ChatGPT tab first.";
+    els.gptStatus.className = "status-line err";
+  }
+});
+
+els.gptAutoScrollBtn.addEventListener("click", async () => {
+  try {
+    els.gptStatus.textContent = "Auto-scrolling ChatGPT & saving images...";
+    els.gptStatus.className = "status-line";
+    const res = await sendChatGptTabMessage({ type: "PDD_START_AUTOSCROLL", maxItems: 100, asZip: false });
+    if (res?.ok) {
+      els.gptStatus.textContent = res.skippedAll ? "All images already saved!" : `Queued ${res.queued} images!`;
+      els.gptStatus.className = "status-line ok";
+    }
+  } catch (err) {
+    els.gptStatus.textContent = err?.message || "Open a ChatGPT tab first.";
+    els.gptStatus.className = "status-line err";
+  }
+});
+
+let sceneDebounce = null;
+els.gptSceneInput.addEventListener("input", () => {
+  clearTimeout(sceneDebounce);
+  sceneDebounce = setTimeout(async () => {
+    const clean = els.gptSceneInput.value.replace(/[<>:"\\|?*\x00-\x1f]/g, "").trim();
+    state.chatgptSceneFolder = clean;
+    await chrome.storage.local.set({ chatgptSceneFolder: clean });
+    flashSaved();
+  }, 260);
+});
+
+async function runGptExport(format, label) {
+  els.gptStatus.textContent = `Exporting ${label}...`;
+  els.gptStatus.className = "status-line";
+  try {
+    const res = await sendChatGptTabMessage({ type: "PDD_CHATGPT_EXPORT", format });
+    if (!res?.ok) throw new Error(res?.error || "Export failed");
+    els.gptStatus.textContent = format === "pdf" ? "Opened print-ready PDF view!" : `Saved: ${res.filename}`;
+    els.gptStatus.className = "status-line ok";
+  } catch (err) {
+    els.gptStatus.textContent = err?.message || "Open a ChatGPT conversation first.";
+    els.gptStatus.className = "status-line err";
+  }
+}
+
+els.exportMdBtn.addEventListener("click", () => runGptExport("md", "Markdown"));
+els.exportTxtBtn.addEventListener("click", () => runGptExport("txt", "TXT"));
+els.exportPdfBtn.addEventListener("click", () => runGptExport("pdf", "PDF"));
+els.exportUserPromptsBtn.addEventListener("click", () => runGptExport("user_only", "User Prompts"));
+els.exportCodeZipBtn.addEventListener("click", () => runGptExport("code_zip", "Code Blocks ZIP"));
+
+let autoSendMode = "single";
+
+function parsePromptBlocks(rawText) {
+  const text = String(rawText || "").replace(/\r\n/g, "\n").trim();
+  if (!text) return [];
+
+  // 1. Split by explicit numbered/labeled prefixes like "1.", "1)", "Prompt 1:", "Frame 2:", "Shot 3:"
+  const numberedSplit = text.split(/(?=^(?:\d{1,3}[\.\)]\s+|(?:prompt|frame|shot|scene)\s*\d+\s*[:\-\.]\s*))/im);
+  const cleanedNumbered = numberedSplit
+    .map((s) => s.replace(/^(?:\d{1,3}[\.\)]\s+|(?:prompt|frame|shot|scene)\s*\d+\s*[:\-\.]\s*)/i, "").trim())
+    .filter(Boolean);
+  if (cleanedNumbered.length > 1) return cleanedNumbered;
+
+  // 2. Split by "---" dividers or double blank lines
+  const byDividers = text.split(/\n\s*---+\s*\n|\n{2,}/).map((s) => s.trim()).filter(Boolean);
+  if (byDividers.length > 1) return byDividers;
+
+  // 3. Fallback: line-by-line
+  return text.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+function renderTodoQueue(queue) {
+  const items = Array.isArray(queue) ? queue : [];
+  els.toggleTodoBtn.textContent = `Show To-Do (${items.length})`;
+  if (items.length === 0) {
+    els.todoListContainer.innerHTML = '<div class="empty-history">No prompts queued yet</div>';
+    return;
+  }
+  els.todoListContainer.innerHTML = "";
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.style.cssText =
+      "display:flex; align-items:flex-start; gap:7px; padding:7px 9px; border-bottom:1px solid rgba(0,0,0,0.06); font-size:11.5px; line-height:1.35;" +
+      (item.status === "active" ? "background:#e8f2ff;" : "");
+
+    const icon = document.createElement("span");
+    icon.style.cssText = "flex-shrink:0; font-weight:700;";
+    if (item.status === "done") {
+      icon.textContent = "✓";
+      icon.style.color = "#16a34a";
+    } else if (item.status === "active") {
+      icon.textContent = "⏳";
+      icon.style.color = "#007aff";
+    } else {
+      icon.textContent = "○";
+      icon.style.color = "#94a3b8";
+    }
+
+    const txt = document.createElement("span");
+    txt.textContent = `${item.id}. ${item.text}`;
+    if (item.status === "done") {
+      txt.style.cssText = "text-decoration:line-through; opacity:0.55; color:#6e6e73;";
+    } else if (item.status === "active") {
+      txt.style.cssText = "font-weight:600; color:#007aff;";
+    }
+
+    row.appendChild(icon);
+    row.appendChild(txt);
+    els.todoListContainer.appendChild(row);
+  }
+}
+
+els.autoSendModeControl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".seg-btn");
+  if (!btn) return;
+  autoSendMode = btn.dataset.val;
+  setSegmentedActive(els.autoSendModeControl, autoSendMode);
+  els.autoSendSingleBox.style.display = autoSendMode === "single" ? "block" : "none";
+  els.autoSendMultiBox.style.display = autoSendMode === "multi" ? "block" : "none";
+});
+
+els.parsePromptsBtn.addEventListener("click", async () => {
+  const blocks = parsePromptBlocks(els.multiPromptTextarea.value);
+  const queue = blocks.map((text, i) => ({ id: i + 1, text, status: "pending" }));
+  state.autoSendQueue = queue;
+  await chrome.storage.local.set({ autoSendQueue: queue });
+  renderTodoQueue(queue);
+  els.todoListContainer.style.display = "block";
+  els.gptStatus.textContent = `Built To-Do list with ${queue.length} prompts!`;
+  els.gptStatus.className = "status-line ok";
+});
+
+els.toggleTodoBtn.addEventListener("click", () => {
+  const open = els.todoListContainer.style.display === "block";
+  els.todoListContainer.style.display = open ? "none" : "block";
+});
+
+els.autoSendStartBtn.addEventListener("click", async () => {
+  try {
+    if (els.autoSendStartBtn.dataset.sending === "1") {
+      await sendChatGptTabMessage({ type: "PDD_CHATGPT_AUTOSEND_STOP" });
+      els.autoSendStartBtn.textContent = "Start Auto-Send";
+      els.autoSendStartBtn.dataset.sending = "0";
+      els.gptStatus.textContent = "Stopping Auto-Send...";
+      els.gptStatus.className = "status-line";
+      return;
+    }
+
+    let prompts = null;
+    if (autoSendMode === "multi") {
+      const blocks = parsePromptBlocks(els.multiPromptTextarea.value);
+      if (blocks.length > 0) {
+        prompts = blocks;
+      } else if (Array.isArray(state.autoSendQueue) && state.autoSendQueue.length > 0) {
+        prompts = state.autoSendQueue.map((q) => q.text);
+      } else {
+        throw new Error("Paste your prompts first and click Build To-Do List.");
+      }
+      els.todoListContainer.style.display = "block";
+    }
+
+    const promptText = els.autoSendPromptInput.value.trim() || "Next";
+    const maxTurns = Number(els.autoSendMaxSelect.value) || 10;
+    els.autoSendStartBtn.textContent = "Stop Auto-Send";
+    els.autoSendStartBtn.dataset.sending = "1";
+    els.gptStatus.textContent = prompts
+      ? `Sending ${prompts.length} queued prompts...`
+      : `Auto-Send running (${maxTurns}x "${promptText}")...`;
+    els.gptStatus.className = "status-line ok";
+    await sendChatGptTabMessage({ type: "PDD_CHATGPT_AUTOSEND_START", promptText, maxTurns, prompts });
+  } catch (err) {
+    els.gptStatus.textContent = err?.message || "Open a ChatGPT tab first.";
+    els.gptStatus.className = "status-line err";
+  } finally {
+    refreshTabState();
+  }
+});
 
 for (const [elKey, settingKey] of toggleBindings) {
   els[elKey].addEventListener("change", async () => {
@@ -652,6 +1051,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.queueStatus) {
     state.queueStatus = changes.queueStatus.newValue;
     renderQueueStatus(state.queueStatus);
+  }
+  if (changes.autoSendQueue) {
+    state.autoSendQueue = changes.autoSendQueue.newValue;
+    renderTodoQueue(state.autoSendQueue);
   }
   if (changes.downloadedIds) {
     const len = Array.isArray(changes.downloadedIds.newValue) ? changes.downloadedIds.newValue.length : 0;

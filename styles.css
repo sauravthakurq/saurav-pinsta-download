@@ -1,9 +1,12 @@
 :root {
-  --pdd-bg: rgba(15, 23, 42, 0.88);
+  --pdd-bg: rgba(0, 0, 0, 0.92);
   --pdd-text: #ffffff;
-  --pdd-icon: #7dd3fc;
-  --pdd-border: rgba(255, 255, 255, 0.28);
+  --pdd-icon: #ffffff;
+  --pdd-border: rgba(255, 255, 255, 0.25);
   --pdd-blur: 12px;
+  --pdd-saved-bg: rgba(16, 185, 129, 0.94);
+  --pdd-saved-text: #ffffff;
+  --pdd-saved-border: #6ee7b7;
 }
 
 .pdd-diamond-btn {
@@ -61,7 +64,13 @@
 }
 
 .pdd-diamond-btn.pdd-already-saved {
-  border-color: rgba(52, 199, 89, 0.8);
+  background: var(--pdd-saved-bg) !important;
+  color: var(--pdd-saved-text) !important;
+  border-color: var(--pdd-saved-border) !important;
+}
+
+.pdd-diamond-btn.pdd-already-saved .pdd-btn-icon {
+  color: var(--pdd-saved-text) !important;
 }
 
 /* Position variants */
@@ -547,4 +556,120 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* ChatGPT Per-Reply Save Stills & Auto-Send HUD */
+.pdd-reply-save-wrap {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pdd-reply-save-btn {
+  border: 1px solid rgba(0, 122, 255, 0.28);
+  background: rgba(232, 242, 255, 0.92);
+  color: #007aff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.pdd-reply-save-btn:hover {
+  transform: scale(1.04);
+  background: #d6e9ff;
+}
+
+#pdd-autosend-hud {
+  position: fixed;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+#pdd-autosend-stop {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #ff3b30;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.pdd-lb-copy {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: #e8f2ff;
+  color: #007aff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ChatGPT Row Controls & Reply ZIP button */
+.pdd-row-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+
+.pdd-row-btn,
+.pdd-row-zip-btn,
+.pdd-reply-zip-btn {
+  border: 1px solid rgba(0, 122, 255, 0.25);
+  background: rgba(242, 242, 247, 0.95);
+  color: #1d1d1f;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.pdd-row-btn {
+  background: #e8f2ff;
+  color: #007aff;
+}
+
+.pdd-row-btn:hover,
+.pdd-row-zip-btn:hover,
+.pdd-reply-zip-btn:hover {
+  transform: scale(1.03);
+}
+
+.pdd-row-btn:disabled,
+.pdd-row-zip-btn:disabled,
+.pdd-reply-save-btn:disabled,
+.pdd-reply-zip-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pdd-reply-save-wrap {
+  gap: 8px;
 }
